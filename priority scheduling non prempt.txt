@@ -1,0 +1,76 @@
+priority scheduling non prempt
+#include <stdio.h>
+
+int main() {
+    int n;
+    printf("Enter the number of processes: ");
+    scanf("%d", &n);
+
+    // Declare arrays for process details
+    int pid[n], at[n], bt[n], pr[n];   // Process ID, Arrival Time, Burst Time, Priority
+    int ct[n], tat[n], wt[n];          // Completion Time, Turnaround Time, Waiting Time
+    int completed[n];                  // 0 = not completed, 1 = completed
+
+    int time = 0, completed_count = 0;
+
+    // Input process details
+    for (int i = 0; i < n; i++) {
+        pid[i] = i + 1;  // Process ID = P1, P2, ...
+        completed[i] = 0;
+
+        printf("\nEnter Arrival Time for P%d: ", pid[i]);
+        scanf("%d", &at[i]);
+
+        printf("Enter Burst Time for P%d: ", pid[i]);
+        scanf("%d", &bt[i]);
+
+        printf("Enter Priority for P%d (smaller = higher priority): ", pid[i]);
+        scanf("%d", &pr[i]);
+    }
+
+    // Scheduling loop
+    while (completed_count < n) {
+        int idx = -1; // index of process to execute
+        for (int i = 0; i < n; i++) {
+            // Choose process: not completed, has arrived, highest priority
+            if (completed[i] == 0 && at[i] <= time) {
+                if (idx == -1 || pr[i] < pr[idx]) {
+                    idx = i;
+                }
+            }
+        }
+
+        if (idx == -1) {
+            // No process has arrived yet → increase time
+            time++;
+        } else {
+            // Execute process
+            time += bt[idx];              // CPU runs till this process finishes
+            ct[idx] = time;               // Completion Time
+            tat[idx] = ct[idx] - at[idx]; // Turnaround Time = CT - AT
+            wt[idx] = tat[idx] - bt[idx]; // Waiting Time = TAT - BT
+
+            completed[idx] = 1;           // Mark as completed
+            completed_count++;
+        }
+    }
+
+    // Print results
+    printf("\nPID\tAT\tBT\tPR\tCT\tTAT\tWT\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\t%d\n",
+               pid[i], at[i], bt[i], pr[i], ct[i], tat[i], wt[i]);
+    }
+
+    // Calculate averages
+    float avg_wt = 0, avg_tat = 0;
+    for (int i = 0; i < n; i++) {
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+    }
+
+    printf("\nAverage Waiting Time     = %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time  = %.2f\n", avg_tat / n);
+
+    return 0;
+}

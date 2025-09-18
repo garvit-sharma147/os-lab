@@ -1,0 +1,72 @@
+SJF-premptive/srtf
+#include <stdio.h>
+
+int main() {
+    int n;
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+
+    int pid[n], at[n], bt[n], rt[n], wt[n], tat[n], ct[n], response[n];
+    int done[n];
+    int time = 0, completed = 0;
+
+    // Input processes
+    for (int i = 0; i < n; i++) {
+        pid[i] = i + 1;
+        printf("Enter Arrival Time and Burst Time for P%d: ", pid[i]);
+        scanf("%d %d", &at[i], &bt[i]);
+        rt[i] = bt[i];      // Remaining time = burst time initially
+        done[i] = 0;        // Not completed
+        response[i] = -1;   // Not started yet
+    }
+
+    // Scheduling loop
+    while (completed < n) {
+        int idx = -1;
+        int min_rt = 1e9;
+
+        // Find process with shortest remaining time at current time
+        for (int i = 0; i < n; i++) {
+            if (!done[i] && at[i] <= time && rt[i] < min_rt) {
+                min_rt = rt[i];
+                idx = i;
+            }
+        }
+
+        if (idx == -1) {
+            time++; // No process available → move time
+        } else {
+            if (response[idx] == -1) {
+                response[idx] = time - at[idx]; // First response
+            }
+            rt[idx]--;   // Execute 1 unit of this process
+            time++;
+
+            if (rt[idx] == 0) {  // Process finishes
+                ct[idx] = time;
+                tat[idx] = ct[idx] - at[idx];
+                wt[idx] = tat[idx] - bt[idx];
+                done[idx] = 1;
+                completed++;
+            }
+        }
+    }
+
+    // Output results
+    printf("\nPID\tAT\tBT\tCT\tTAT\tWT\tRT\n");
+    float avg_wt = 0, avg_tat = 0, avg_rt = 0;
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\t%d\n",
+               pid[i], at[i], bt[i], ct[i], tat[i], wt[i], response[i]);
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+        avg_rt += response[i];
+    }
+
+    // Averages
+    printf("\nAverage Waiting Time     = %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time  = %.2f", avg_tat / n);
+    printf("\nAverage Response Time    = %.2f\n", avg_rt / n);
+
+    return 0;
+}

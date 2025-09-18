@@ -1,0 +1,94 @@
+prempt priority scheduling 
+#include <stdio.h>
+
+int main() {
+    int n;
+    printf("Enter the number of processes: ");
+    scanf("%d", &n);
+
+    // Arrays for process details
+    int pid[n], at[n], bt[n], pr[n];        // Process ID, Arrival, Burst, Priority
+    int ct[n], tat[n], wt[n], rt[n];        // Completion, Turnaround, Waiting, Response
+    int remaining[n], completed[n];         // Remaining Burst, Completion flag
+
+    int time = 0, completed_count = 0;
+
+    // Input
+    for (int i = 0; i < n; i++) {
+        pid[i] = i + 1;
+        completed[i] = 0;
+
+        printf("\nEnter Arrival Time for P%d: ", pid[i]);
+        scanf("%d", &at[i]);
+
+        printf("Enter Burst Time for P%d: ", pid[i]);
+        scanf("%d", &bt[i]);
+
+        printf("Enter Priority for P%d (smaller = higher priority): ", pid[i]);
+        scanf("%d", &pr[i]);
+
+        remaining[i] = bt[i];   // Initially remaining = burst time
+        rt[i] = -1;             // Response time not set yet
+    }
+
+    // Preemptive Scheduling Loop
+    while (completed_count < n) {
+        int idx = -1;
+        int highest_prio = 1e9;  // Very large number
+
+        // Find process with highest priority at current time
+        for (int i = 0; i < n; i++) {
+            if (at[i] <= time && completed[i] == 0 && remaining[i] > 0) {
+                if (pr[i] < highest_prio) {
+                    highest_prio = pr[i];
+                    idx = i;
+                }
+                // If priorities are equal, choose by earliest arrival
+                else if (pr[i] == highest_prio && at[i] < at[idx]) {
+                    idx = i;
+                }
+            }
+        }
+
+        if (idx == -1) {
+            // No process is ready, move time forward
+            time++;
+        } else {
+            // Response time (first execution)
+            if (rt[idx] == -1) {
+                rt[idx] = time - at[idx];
+            }
+
+            // Execute process for 1 unit
+            remaining[idx]--;
+            time++;
+
+            // If process finishes
+            if (remaining[idx] == 0) {
+                ct[idx] = time;                  // Completion time
+                tat[idx] = ct[idx] - at[idx];    // Turnaround = CT - AT
+                wt[idx] = tat[idx] - bt[idx];    // Waiting = TAT - BT
+                completed[idx] = 1;
+                completed_count++;
+            }
+        }
+    }
+
+    // Output
+    printf("\nPID\tAT\tBT\tPR\tCT\tTAT\tWT\tRT\n");
+    float avg_wt = 0, avg_tat = 0, avg_rt = 0;
+    for (int i = 0; i < n; i++) {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n",
+               pid[i], at[i], bt[i], pr[i], ct[i], tat[i], wt[i], rt[i]);
+
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+        avg_rt += rt[i];
+    }
+
+    printf("\nAverage Waiting Time     = %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time  = %.2f", avg_tat / n);
+    printf("\nAverage Response Time    = %.2f\n", avg_rt / n);
+
+    return 0;
+}

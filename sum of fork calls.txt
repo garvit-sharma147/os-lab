@@ -1,0 +1,37 @@
+sum of for calls
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+int main() 
+{
+    	int n, i;
+    	printf("Enter the limit: ");
+    	scanf("%d", &n);
+    	pid_t pid = fork();
+    	if (pid < 0) 
+{
+        		perror("Fork failed");
+        		return 1;
+    	}
+    	else if (pid == 0) 
+{
+        		int odd_sum = 0;
+        		for (i = 1; i <= n; i++) 
+{
+            		if (i % 2 != 0)
+                		odd_sum += i;
+            	}
+        		printf("Child PID = %d, Odd sum = %d\n", getpid(), odd_sum);
+    	}
+    	else 
+{
+        		int even_sum = 0;
+        		for (i = 1; i <= n; i++) 
+{
+            		if (i % 2 == 0)
+                		even_sum += i;
+            	}
+        		printf("Parent PID = %d, Even sum = %d\n", getpid(), even_sum);
+    	}
+return 0;
+}
